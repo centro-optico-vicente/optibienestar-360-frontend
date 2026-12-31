@@ -99,6 +99,8 @@ jobs:
           tags: |
             type=ref,event=tag,suffix=-alpine
             type=raw,value=alpine,enable=${{ !github.event.release.prerelease }}
+            # Alpine is the only published flavor, so it also owns `latest`.
+            type=raw,value=latest,enable=${{ github.event_name == 'release' && !github.event.release.prerelease }}
 
       - name: Build and Push Docker Alpine image
         uses: docker/build-push-action@v7
@@ -150,7 +152,8 @@ jobs:
   #           latest=false
   #         tags: |
   #           type=ref,event=tag
-  #           type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
+  #           # `latest` belongs to the Alpine job; keep a separate floating tag here.
+  #           type=raw,value=debian,enable=${{ !github.event.release.prerelease }}
 
   #     - name: Build and Push Docker Debian image
   #       uses: docker/build-push-action@v7
