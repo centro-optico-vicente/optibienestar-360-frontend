@@ -18,7 +18,7 @@ env:
 
 jobs:
   build-and-test:
-    name: Typecheck & Build
+    name: Typecheck
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
@@ -39,8 +39,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Generate static SPA
-        run: pnpm generate
+      # No `pnpm generate` here: the image build below runs it, and a failure
+      # there stops the release before anything is pushed.
 
 
   # Verify secrets before attempting Docker Hub push
@@ -115,8 +115,8 @@ jobs:
             BUILD_DATE=${{ github.event.release.published_at }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=docker-alpine
-          cache-to: type=gha,mode=max,scope=docker-alpine
+          # No GHA layer cache: a release runs on its tag ref, whose cache no later
+          # release can read, so exporting it only added upload time.
 
 
   # push-debian-image-dhr:
