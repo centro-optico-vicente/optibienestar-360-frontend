@@ -3485,6 +3485,22 @@
       "pending": "Pending confirmation",
       "enrolledFrom": "Enrolled from",
       "enrolledTo": "Enrolled to"
+    },
+    "mySubsidies": {
+      "title": "My subsidies and exonerations",
+      "hint": "Benefits the organization granted you; they already apply to your charges.",
+      "monthlyExonerated": "Your monthly fee is exonerated",
+      "monthlySubsidized": "Your monthly fee is subsidized at {value}",
+      "inscriptionExonerated": "Your inscription is exonerated",
+      "inscriptionSubsidized": "Your inscription is subsidized at {value}",
+      "inscriptionAlso": "Inscription covered at {value}",
+      "validSince": "Valid since {from}, no end date",
+      "validRange": "Valid from {from} to {until}",
+      "beneficiaries": "Includes: {names}",
+      "kind": {
+        "exoneration": "Exoneration",
+        "partial": "Partial subsidy"
+      }
     }
   },
   "memberships": {
@@ -7458,6 +7474,12 @@
       "exoneration": "Exoneration",
       "partial": "Partial subsidy"
     },
+    "modes": {
+      "DISABLED": "Disabled",
+      "MONTHLY": "Monthly",
+      "INSCRIPTION": "Inscription",
+      "MONTHLY_AND_INSCRIPTION": "Inscription + monthly"
+    },
     "monthlyShort": "Monthly fee: {value}",
     "inscriptionShort": "Inscription: {value}",
     "beneficiaryCount": "{count} exonerated beneficiary(ies)",
@@ -7499,12 +7521,6 @@
       "CREATED": "Created",
       "MODIFIED": "Modified",
       "REVOKED": "Revoked"
-    },
-    "modes": {
-      "DISABLED": "Disabled",
-      "MONTHLY": "Monthly",
-      "INSCRIPTION": "Inscription",
-      "MONTHLY_AND_INSCRIPTION": "Inscription + monthly"
     }
   }
 }
