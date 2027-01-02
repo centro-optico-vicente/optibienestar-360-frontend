@@ -6,7 +6,7 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import { TERM_TYPES, termsVariableToken, type AllySegment, type TermsVariableDto, type TermsVersionDto, type TermType } from '~/types/terms'
 import type { ApiError } from '~/types/auth'
-import { SUBSIDY_MODES, type SubsidyMode } from '~/types/organizations'
+import { SUBSIDY_MODES, type AlliesCounterMode, type MembersCounterMode, type SubsidyMode } from '~/types/organizations'
 
 definePageMeta({
   layout: 'dashboard',
@@ -58,9 +58,23 @@ const state = reactive({
   signatoryDocumentNumber: '',
   signatoryPosition: '',
   publicIdentityVisible: false,
+  // Public login counters (ADR 0042); defaults match the backend's V265 defaults.
+  alliesCounterMode: 'COMMERCIAL_AND_PROFESSIONAL' as AlliesCounterMode,
+  alliesCounterMin: 20 as number | null,
+  membersCounterMode: 'HIDDEN' as MembersCounterMode,
+  membersCounterMin: 20 as number | null,
   // undefined until loaded (or if the backend predates ADR 0041): omitted on save, so it is left unchanged.
   subsidyMode: undefined as SubsidyMode | undefined,
 })
+
+const ALLIES_COUNTER_MODES: AlliesCounterMode[] = ['HIDDEN', 'PROFESSIONAL', 'COMMERCIAL', 'COMMERCIAL_AND_PROFESSIONAL']
+const alliesCounterModeItems = computed(() =>
+  ALLIES_COUNTER_MODES.map(value => ({ value, label: t(`organization.alliesCounterModes.${value}`) })),
+)
+const MEMBERS_COUNTER_MODES: MembersCounterMode[] = ['HIDDEN', 'MEMBERS', 'MEMBERS_AND_BENEFICIARIES']
+const membersCounterModeItems = computed(() =>
+  MEMBERS_COUNTER_MODES.map(value => ({ value, label: t(`organization.membersCounterModes.${value}`) })),
+)
 
 // Fixed enum of the backend (hub ADR 0041), not a catalog: labels come from i18n.
 const subsidyModeItems = computed(() =>
@@ -137,6 +151,8 @@ const schema = computed(() =>
       .max(100, t('validation.maxChars', { n: 100 }))
       .optional()
       .or(z.literal('')),
+    alliesCounterMin: z.number({ message: t('validation.required') }).int().min(0),
+    membersCounterMin: z.number({ message: t('validation.required') }).int().min(0),
   }).refine(
     v => !!v.signatoryDocumentType === !!v.signatoryDocumentNumber?.trim(),
     { message: t('organization.fields.signatoryDocumentIncomplete'), path: ['signatoryDocumentNumber'] },
@@ -177,6 +193,10 @@ async function load() {
       state.signatoryDocumentNumber = org.signatoryDocumentNumber ?? ''
       state.signatoryPosition = org.signatoryPosition ?? ''
       state.publicIdentityVisible = org.publicIdentityVisible
+      state.alliesCounterMode = org.alliesCounterMode
+      state.alliesCounterMin = org.alliesCounterMin
+      state.membersCounterMode = org.membersCounterMode
+      state.membersCounterMin = org.membersCounterMin
       state.subsidyMode = org.subsidyMode ?? undefined
     }
     else {
@@ -225,6 +245,10 @@ async function onSubmit(_event: FormSubmitEvent<Record<string, unknown>>) {
       signatoryDocumentNumber: state.signatoryDocumentNumber || undefined,
       signatoryPosition: state.signatoryPosition || undefined,
       publicIdentityVisible: state.publicIdentityVisible,
+      alliesCounterMode: state.alliesCounterMode,
+      alliesCounterMin: state.alliesCounterMin ?? 0,
+      membersCounterMode: state.membersCounterMode,
+      membersCounterMin: state.membersCounterMin ?? 0,
       subsidyMode: state.subsidyMode,
     })
     state.name = updated.name
@@ -248,6 +272,10 @@ async function onSubmit(_event: FormSubmitEvent<Record<string, unknown>>) {
     state.signatoryDocumentNumber = updated.signatoryDocumentNumber ?? ''
     state.signatoryPosition = updated.signatoryPosition ?? ''
     state.publicIdentityVisible = updated.publicIdentityVisible
+    state.alliesCounterMode = updated.alliesCounterMode
+    state.alliesCounterMin = updated.alliesCounterMin
+    state.membersCounterMode = updated.membersCounterMode
+    state.membersCounterMin = updated.membersCounterMin
     state.subsidyMode = updated.subsidyMode ?? undefined
     snapshot.value = snapshotState()
     // Served T&C resolve {{org.*}} from these fields, so the previews are now stale.
@@ -754,6 +782,72 @@ onMounted(() => {
               <USwitch v-model="state.publicIdentityVisible" :disabled="!canUpdate || isSubmitting" />
               <p class="text-xs text-prohealth-700/70">{{ t('organization.fields.publicIdentityVisibleHelp') }}</p>
             </div>
+          </UFormField>
+        </div>
+
+        <!-- Contadores públicos (login, ADR 0042) -->
+        <div class="bg-white rounded-2xl border border-prohealth-100 p-6 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-prohealth-900">{{ t('organization.sections.publicCounters') }}</h2>
+            <p class="text-xs text-prohealth-700/70 mt-0.5">{{ t('organization.sections.publicCountersHelp') }}</p>
+          </div>
+
+          <UFormField
+            :label="t('organization.fields.alliesCounterMode')"
+            :help="t('organization.fields.alliesCounterModeHelp')"
+            name="alliesCounterMode"
+          >
+            <USelectMenu
+              v-model="state.alliesCounterMode"
+              :items="alliesCounterModeItems"
+              value-key="value"
+              label-key="label"
+              :search-input="false"
+              class="w-full sm:w-72"
+              :disabled="!canUpdate || isSubmitting"
+            />
+          </UFormField>
+          <UFormField
+            :label="t('organization.fields.alliesCounterMin')"
+            :help="t('organization.fields.alliesCounterMinHelp')"
+            name="alliesCounterMin"
+          >
+            <UInputNumber
+              v-model="state.alliesCounterMin"
+              :min="0"
+              :step="1"
+              class="w-full sm:w-40"
+              :disabled="!canUpdate || isSubmitting || state.alliesCounterMode === 'HIDDEN'"
+            />
+          </UFormField>
+
+          <UFormField
+            :label="t('organization.fields.membersCounterMode')"
+            :help="t('organization.fields.membersCounterModeHelp')"
+            name="membersCounterMode"
+          >
+            <USelectMenu
+              v-model="state.membersCounterMode"
+              :items="membersCounterModeItems"
+              value-key="value"
+              label-key="label"
+              :search-input="false"
+              class="w-full sm:w-72"
+              :disabled="!canUpdate || isSubmitting"
+            />
+          </UFormField>
+          <UFormField
+            :label="t('organization.fields.membersCounterMin')"
+            :help="t('organization.fields.membersCounterMinHelp')"
+            name="membersCounterMin"
+          >
+            <UInputNumber
+              v-model="state.membersCounterMin"
+              :min="0"
+              :step="1"
+              class="w-full sm:w-40"
+              :disabled="!canUpdate || isSubmitting || state.membersCounterMode === 'HIDDEN'"
+            />
           </UFormField>
         </div>
 
