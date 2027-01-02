@@ -20,8 +20,8 @@
 
 ### Contratos corporativos
 
-- [ ] [v2] [P0/C3] Página `pages/admin/corporate-contracts/` — CRUD de contratos (`POST/GET /v1/admin/corporate-contracts`): institución, RIF, contacto, `payer_mode` (INSTITUTION_BULK/INDIVIDUAL_PAYER), conteo esperado/actual de miembros.
-- [ ] [v2] [P0/C2] Alta de miembros en bloque del contrato (`POST .../{uuid}/members`, CSV o lista) + listado de miembros del contrato (`GET .../{uuid}/members`).
+- [x] [v2] [P0/C3] Página `pages/admin/corporate-contracts/` — CRUD de contratos (`POST/GET /v1/admin/corporate-contracts`): institución, RIF, contacto, `payer_mode` (INSTITUTION_BULK/INDIVIDUAL_PAYER), conteo esperado/actual de miembros. _(`app/pages/dashboard/corporate-contracts.vue`, [#389](https://github.com/centro-optico-vicente/optibienestar-360-frontend/pull/389).)_
+- [ ] [v2] [P0/C2] Alta de miembros en bloque del contrato (`POST .../{uuid}/members`, CSV o lista) + listado de miembros del contrato (`GET .../{uuid}/members`). _(Parcial: el listado está en #389; falta el alta en bloque.)_
 - [ ] [v2] [P0/C2] En la facturación, reflejar `payer_mode`: BULK = se cobra al contrato; INDIVIDUAL = se cobra al miembro.
 
 ### Solvencia con subsidio (cross-ref vista-12)
