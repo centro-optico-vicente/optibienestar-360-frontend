@@ -3,6 +3,13 @@
 // `referenceCurrency` are FK refs serialized as the `_Uuid`/`_Display`/`_Code`
 // flat triple (hub ADR 0014), same convention as `PaymentDto.plan`.
 
+/**
+ * Which fees manually granted subsidies may cover (hub ADR 0041 §1).
+ * Referral-reward subsidies always apply, whatever the mode.
+ */
+export const SUBSIDY_MODES = ['DISABLED', 'MONTHLY', 'INSCRIPTION', 'MONTHLY_AND_INSCRIPTION'] as const
+export type SubsidyMode = typeof SUBSIDY_MODES[number]
+
 export interface OrganizationDto {
   uuid: string
   name: string
@@ -59,6 +66,8 @@ export interface OrganizationDto {
   membersCounterMode_Display?: string | null
   /** Below this count the login shows a generic phrase instead of the figure. */
   membersCounterMin: number
+  /** Fees that manual subsidies may cover (hub ADR 0041); referral rewards ignore it. */
+  subsidyMode?: SubsidyMode
 }
 
 /**
@@ -115,6 +124,8 @@ export interface OrganizationUpdateRequest {
   alliesCounterMin: number
   membersCounterMode: MembersCounterMode
   membersCounterMin: number
+  /** Omitted (undefined) leaves the stored mode unchanged. */
+  subsidyMode?: SubsidyMode
 }
 
 /**

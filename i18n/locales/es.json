@@ -5679,7 +5679,9 @@
       "membersCounterMin": "Mínimo para mostrar la cifra",
       "membersCounterMinHelp": "Por debajo de este número se muestra la frase genérica «Cada vez más familias» en lugar de la cifra.",
       "alliesCounterMode": "Contador de aliados",
-      "alliesCounterModeHelp": "Qué aliados cuenta la tarjeta del inicio de sesión (con sus logos y la cifra). «Oculto» no muestra la tarjeta."
+      "alliesCounterModeHelp": "Qué aliados cuenta la tarjeta del inicio de sesión (con sus logos y la cifra). «Oculto» no muestra la tarjeta.",
+      "subsidyMode": "Subsidios",
+      "subsidyModeHelp": "Define qué cuotas pueden cubrir los subsidios otorgados manualmente. Las recompensas por referido siempre se aplican y se controlan desde la promoción. Cambiar el modo no borra los subsidios guardados: las cuotas apagadas simplemente dejan de descontarse."
     },
     "sections": {
       "general": "Datos generales",
@@ -5694,7 +5696,8 @@
       "signatoryHelp": "Persona que firma por la empresa en los contratos (nombre, cédula y cargo). Se imprime en el bloque de firmas.",
       "publicIdentity": "Identidad pública",
       "publicCounters": "Contadores públicos",
-      "publicCountersHelp": "Tarjetas del panel de inicio de sesión que muestran cuántos aliados y afiliados confían en la organización."
+      "publicCountersHelp": "Tarjetas del panel de inicio de sesión que muestran cuántos aliados y afiliados confían en la organización.",
+      "subsidies": "Subsidios y exoneraciones"
     },
     "terms": {
       "help": "Tres tipos de contrato. Cada usuario debe aceptar en su próximo inicio de sesión las versiones vigentes que le correspondan, y de nuevo cuando entre en vigencia una versión nueva.",
@@ -7470,6 +7473,12 @@
     "kind": {
       "exoneration": "Exoneración",
       "partial": "Subsidio parcial"
+    },
+    "modes": {
+      "DISABLED": "Inactivo",
+      "MONTHLY": "Mensualidad",
+      "INSCRIPTION": "Inscripción",
+      "MONTHLY_AND_INSCRIPTION": "Inscripción + mensualidad"
     },
     "monthlyShort": "Mensualidad: {value}",
     "inscriptionShort": "Inscripción: {value}",

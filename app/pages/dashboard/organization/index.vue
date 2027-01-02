@@ -6,7 +6,7 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import { TERM_TYPES, termsVariableToken, type AllySegment, type TermsVariableDto, type TermsVersionDto, type TermType } from '~/types/terms'
 import type { ApiError } from '~/types/auth'
-import type { AlliesCounterMode, MembersCounterMode } from '~/types/organizations'
+import { SUBSIDY_MODES, type AlliesCounterMode, type MembersCounterMode, type SubsidyMode } from '~/types/organizations'
 
 definePageMeta({
   layout: 'dashboard',
@@ -63,6 +63,8 @@ const state = reactive({
   alliesCounterMin: 20 as number | null,
   membersCounterMode: 'HIDDEN' as MembersCounterMode,
   membersCounterMin: 20 as number | null,
+  // undefined until loaded (or if the backend predates ADR 0041): omitted on save, so it is left unchanged.
+  subsidyMode: undefined as SubsidyMode | undefined,
 })
 
 const ALLIES_COUNTER_MODES: AlliesCounterMode[] = ['HIDDEN', 'PROFESSIONAL', 'COMMERCIAL', 'COMMERCIAL_AND_PROFESSIONAL']
@@ -72,6 +74,11 @@ const alliesCounterModeItems = computed(() =>
 const MEMBERS_COUNTER_MODES: MembersCounterMode[] = ['HIDDEN', 'MEMBERS', 'MEMBERS_AND_BENEFICIARIES']
 const membersCounterModeItems = computed(() =>
   MEMBERS_COUNTER_MODES.map(value => ({ value, label: t(`organization.membersCounterModes.${value}`) })),
+)
+
+// Fixed enum of the backend (hub ADR 0041), not a catalog: labels come from i18n.
+const subsidyModeItems = computed(() =>
+  SUBSIDY_MODES.map(mode => ({ label: t(`subsidies.modes.${mode}`), value: mode })),
 )
 
 const schema = computed(() =>
@@ -190,6 +197,7 @@ async function load() {
       state.alliesCounterMin = org.alliesCounterMin
       state.membersCounterMode = org.membersCounterMode
       state.membersCounterMin = org.membersCounterMin
+      state.subsidyMode = org.subsidyMode ?? undefined
     }
     else {
       toast.add({ title: t('organization.loadError'), color: 'error', icon: 'i-lucide-alert-triangle' })
@@ -241,6 +249,7 @@ async function onSubmit(_event: FormSubmitEvent<Record<string, unknown>>) {
       alliesCounterMin: state.alliesCounterMin ?? 0,
       membersCounterMode: state.membersCounterMode,
       membersCounterMin: state.membersCounterMin ?? 0,
+      subsidyMode: state.subsidyMode,
     })
     state.name = updated.name
     state.legalName = updated.legalName ?? ''
@@ -267,6 +276,7 @@ async function onSubmit(_event: FormSubmitEvent<Record<string, unknown>>) {
     state.alliesCounterMin = updated.alliesCounterMin
     state.membersCounterMode = updated.membersCounterMode
     state.membersCounterMin = updated.membersCounterMin
+    state.subsidyMode = updated.subsidyMode ?? undefined
     snapshot.value = snapshotState()
     // Served T&C resolve {{org.*}} from these fields, so the previews are now stale.
     for (const type of TERM_TYPE_TABS) termTabs[type].loaded = false
@@ -850,6 +860,27 @@ onMounted(() => {
               <USwitch v-model="state.autoApproveCommissions" :disabled="!canUpdate || isSubmitting" />
               <p class="text-xs text-prohealth-700/70">{{ t('organization.fields.autoApproveCommissionsHelp') }}</p>
             </div>
+          </UFormField>
+        </div>
+
+        <!-- Subsidios (hub ADR 0041) -->
+        <div class="bg-white rounded-2xl border border-prohealth-100 p-6 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-prohealth-900">{{ t('organization.sections.subsidies') }}</h2>
+
+          <UFormField
+            :label="t('organization.fields.subsidyMode')"
+            :help="t('organization.fields.subsidyModeHelp')"
+            name="subsidyMode"
+          >
+            <USelectMenu
+              v-model="state.subsidyMode"
+              :items="subsidyModeItems"
+              label-key="label"
+              value-key="value"
+              :search-input="false"
+              class="w-full"
+              :disabled="!canUpdate || isSubmitting"
+            />
           </UFormField>
         </div>
 
