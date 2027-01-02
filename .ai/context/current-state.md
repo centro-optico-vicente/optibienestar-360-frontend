@@ -1,6 +1,6 @@
 # Estado actual del frontend (snapshot)
 
-> **Actualizado:** 2026-06-01 (ver nota de refresh parcial 2026-10-08 abajo)
+> **Actualizado:** 2027-01-01 (parcial: portales, módulos de negocio, roles y cambios recientes; el resto es del 2026-06-01, ver también la nota del 2026-10-08)
 
 > **Refresh parcial 2026-10-08** (ver [auditoría hub 2026-09-23](https://github.com/fenix-core/centro-optico-vicente/blob/main/.ai/notes/2026-09-23_audit.md) hallazgos H-E-1 y H-D-2): la fila "Portales aliado/afiliado/promotor ❌ Pendientes" de abajo ya no es cierta — `app/pages/` tiene **61 archivos `.vue`** incluyendo `aliado/`, `afiliado/`, `aliados/`, `promotor/` ya en construcción/mergeados (renombrados 2026-10-19 a `allies/`, `members/`, `advisors/` — rutas autenticadas en inglés plural; `aliados/` sigue siendo el directorio público). No se reescribió la tabla completa (requiere inventariar verticales uno por uno, fuera de alcance de esta corrección) — usar `checklists/vertical-*.md` para el estado real por vertical.
 >
@@ -21,8 +21,8 @@
 | Composables (10: `useApi`, `useAuth`, `usePermissions`, `useRoles`, `useUsers`, `useCatalog`…) | ✅ Hecho |
 | Imagen Docker (Nginx + config en runtime) | ✅ Hecho (ADR 0006) |
 | CI/CD (GitHub Actions) + `.githooks/` | ✅ Hecho |
-| Portales aliado / afiliado / promotor | ❌ Pendientes |
-| Módulos negocio (afiliados, membresías, pagos, validador) | ❌ Pendientes |
+| Portales aliado (`/allies`), afiliado (`/members`) y asesor (`/advisors`) | ✅ En uso; falta lo que marcan los checklists |
+| Módulos de negocio (afiliados, membresías, pagos, validador, comisiones, campañas, subsidios, contratos corporativos) | ✅ Con pantallas; falta lo que marcan los checklists |
 | Tests E2E | ❌ Pendientes |
 
 ## Estructura del repo HOY
@@ -52,8 +52,8 @@ optibienestar-360-frontend/
 ## Roles del sistema
 
 `SYSTEM`, `ADMINISTRADOR`, `OPERADOR`, `ALIADO`, `AFILIADO`, `PROMOTOR`. Hoy el panel
-admin (`/dashboard/*`) cubre `SYSTEM`/`ADMINISTRADOR`/`OPERADOR`; los portales de
-`ALIADO`/`AFILIADO`/`PROMOTOR` están pendientes.
+admin (`/dashboard/*`) cubre `SYSTEM`/`ADMINISTRADOR`/`OPERADOR`; `ALIADO`, `AFILIADO` y `PROMOTOR`
+tienen su portal en `/allies`, `/members` y `/advisors`.
 
 ## Próximos pasos
 
@@ -64,6 +64,9 @@ las vistas 1 (Auth/RBAC) y 2 (Catálogos) están completas; siguen 3 (Aliados),
 
 ## Cambios recientes
 
+- **2027-01-01** — Release 0.1.019, desplegada en test. Subsidios ([hub ADR 0041](https://github.com/centro-optico-vicente/centro-optico-vicente/blob/main/.ai/decisions/0041-organization-subsidy-mode.md)): pantalla admin con bitácora (#387), tarjeta en el portal del afiliado (#388), modo en Organización (#390) y tope del asesor (#391). QA manual pendiente. El proxy de la API dentro de la imagen (#339) se cerró sin mezclar: lo reemplaza Traefik (hub ADR 0043).
+- **2026-11-26/28** — Contadores configurables en el login (#393), auto-registro de asesores (#395) y tarjeta de cumpleaños según el rol (#396).
+- **2026-11-22** — Contratos corporativos en el panel (#389).
 - **2026-11-14** — Campañas con cupos (hub ADR 0038): descuento fijo (#367), cierre configurable y tope compartido (#368), cupos pendientes/confirmados (#369), vales de aliados y canje en el validador (#370, #371), y controles de cupo con pestañas "Cupos" y "Pagos", inconsistencias y estado del cupo en los pagos (#375).
 - **2026-11-14** — Pagos y cartera: "Mis pagos" abre con la mensualidad (#372); "Recordar pago" por WhatsApp desde la cartera del asesor (#374).
 - **2026-11-14** — Rol de inicio: selector "Iniciar siempre con este rol" (#363) y estrella/insignia en roles y usuarios (#365).
